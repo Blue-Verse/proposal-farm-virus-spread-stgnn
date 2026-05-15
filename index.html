@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="농장 바이러스 확산 방역 내비게이션 AI 알고리즘 고도화 — 프로젝트 제안서" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['SUIT Variable', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              600: '#0284c7',
+              700: '#0369a1'
+            }
+          },
+          boxShadow: {
+            soft: '0 10px 30px -18px rgba(15, 23, 42, 0.35)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: light; font-size: 16px; }
+    body {
+      font-family: 'SUIT Variable', sans-serif;
+      font-size: 1rem;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(14, 165, 233, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(2, 132, 199, 0.06), transparent 48%);
+    }
+    .doc-content h1, .doc-content h2, .doc-content h3, .doc-content h4 {
+      color: rgb(15 23 42); font-weight: 700; letter-spacing: -0.01em;
+      line-height: 1.3; margin-top: 1.6em; margin-bottom: 0.7em;
+    }
+    .doc-content h1 { font-size: 2rem; margin-top: 0.2em; }
+    .doc-content h2 { font-size: 1.4rem; }
+    .doc-content h3 { font-size: 1.15rem; }
+    .doc-content p, .doc-content li {
+      color: rgb(51 65 85); line-height: 1.8; font-size: 1rem;
+    }
+    .doc-content p, .doc-content ul, .doc-content ol,
+    .doc-content table, .doc-content pre, .doc-content blockquote {
+      margin-bottom: 1rem;
+    }
+    .doc-content ul, .doc-content ol { padding-left: 1.2rem; }
+    .doc-content ul { list-style: disc; }
+    .doc-content ol { list-style: decimal; }
+    .doc-content table {
+      width: 100%; border-collapse: collapse;
+      border: 1px solid rgb(226 232 240); border-radius: 0.75rem;
+      overflow: hidden; font-size: 1rem;
+    }
+    .doc-content th, .doc-content td {
+      border: 1px solid rgb(226 232 240); padding: 0.7rem 0.8rem;
+      text-align: left; vertical-align: top;
+    }
+    .doc-content th {
+      background: rgb(248 250 252); color: rgb(30 41 59); font-weight: 600;
+    }
+    .doc-content pre, .doc-content code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .doc-content pre {
+      background: rgb(15 23 42); color: rgb(226 232 240);
+      padding: 1rem; border-radius: 0.75rem; overflow-x: auto;
+      font-size: 1rem; line-height: 1.65;
+    }
+    .doc-content p code, .doc-content li code,
+    .doc-content td code, .doc-content th code {
+      background: rgb(241 245 249); color: rgb(15 23 42);
+      border: 1px solid rgb(226 232 240); border-radius: 0.4rem;
+      padding: 0.08rem 0.4rem; font-size: 1em;
+    }
+    .doc-content blockquote {
+      border-left: 3px solid rgb(14 165 233); padding-left: 0.85rem;
+      color: rgb(71 85 105); background: rgb(240 249 255);
+      border-radius: 0.5rem; padding-top: 0.55rem; padding-bottom: 0.55rem;
+    }
+    .text-xs { font-size: 1rem !important; }
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0.6rem; top: 0.25rem; bottom: 0.25rem;
+      width: 2px; background: rgb(186 230 253);
+    }
+    .timeline-item { position: relative; margin-bottom: 1.75rem; }
+    .timeline-item::before {
+      content: ''; position: absolute; left: -1.65rem; top: 0.35rem;
+      width: 0.75rem; height: 0.75rem; border-radius: 50%;
+      background: rgb(2 132 199); border: 3px solid rgb(224 242 254);
+    }
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+    #sidebar-backdrop { display: none; }
+    #sidebar-backdrop.open { display: block; }
+    @media (max-width: 1023px) {
+      #sidebar { transform: translateX(-100%); transition: transform 0.2s ease; position: fixed; top: 0; left: 0; z-index: 40; height: 100vh; width: 80vw; max-width: 320px; }
+      #sidebar.open { transform: translateX(0); }
+    }
+  </style>
+  <title>농장 바이러스 확산 방역 내비게이션 AI 알고리즘 고도화 — 프로젝트 제안서</title>
+</head>
+<body class="text-slate-800 font-sans antialiased">
+  <div class="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-10">
+
+    <header class="mb-6 rounded-2xl border border-slate-200/70 bg-white/85 px-5 py-3 shadow-soft backdrop-blur">
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="sidebar-toggle" class="lg:hidden inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm font-medium text-slate-700 hover:border-sky-300 hover:text-sky-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          메뉴
+        </button>
+        <a href="#home" class="inline-flex items-center shrink-0 text-sm font-bold tracking-tight text-slate-800">
+          프로젝트 제안서
+        </a>
+        <div class="hidden sm:block ml-auto text-right">
+          <p class="text-sm font-semibold tracking-[0.04em] text-sky-700/90">농장 바이러스 확산 방역 내비게이션 AI 알고리즘 고도화</p>
+          <p class="text-xs text-slate-400">프로젝트 제안서</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+
+      <div id="sidebar-backdrop" class="fixed inset-0 bg-black/30 z-30 lg:hidden" onclick="closeSidebar()"></div>
+      <aside id="sidebar" class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 shadow-soft backdrop-blur lg:sticky lg:top-6 lg:h-[calc(100vh-4rem)] lg:overflow-auto">
+        <nav id="nav" class="space-y-1">
+          <a href="#home" data-page="home" class="nav-link block rounded-xl border px-3 py-2 text-sm border-sky-200 bg-sky-50 font-medium text-sky-700">홈</a>
+          <div class="my-3 border-t border-slate-200"></div>
+          <p class="mb-2 mt-1 px-1 text-sm font-semibold tracking-[0.14em] text-slate-400">제안서</p>
+          <a href="#overview" data-page="overview" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">프로젝트 소개</a>
+          <a href="#estimate" data-page="estimate" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">견적서</a>
+          <a href="#manday" data-page="manday" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">공수계산서</a>
+          <a href="#prd" data-page="prd" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">PRD</a>
+          <div class="my-3 border-t border-slate-200"></div>
+          <p class="mb-2 mt-1 px-1 text-sm font-semibold tracking-[0.14em] text-slate-400">일정 & 경험</p>
+          <a href="#timeline" data-page="timeline" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">일정 제안</a>
+          <a href="#portfolio" data-page="portfolio" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">유사 프로젝트 경험</a>
+        </nav>
+      </aside>
+
+      <main class="min-w-0">
+
+        <div id="page-home" class="page-section active space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-6 shadow-soft backdrop-blur md:p-8">
+            <p class="mb-2 text-xs font-semibold tracking-[0.2em] text-sky-700/80">프로젝트 제안서</p>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">농장 바이러스 확산 방역 내비게이션 AI 알고리즘 고도화</h1>
+            <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600 md:text-base">STGNN(시공간 그래프 신경망) 기반으로 가축 농장 바이러스 확산 경로를 정밀 예측하고, 기존 웹 SaaS 화면에 결과를 연동하는 AI 알고리즘 고도화 프로젝트입니다.</p>
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <span class="inline-flex rounded-full border border-sky-200 bg-sky-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-sky-700">11,700,000원 (VAT 별도)</span>
+              <span class="inline-flex rounded-full border border-sky-200 bg-sky-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-sky-700">60일</span>
+              <span class="inline-flex rounded-full border border-amber-200 bg-amber-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-amber-700">AI/ML · 데이터 분석 · 웹 SaaS</span>
+              <a href="https://www.wishket.com/project/155365/" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-500 transition hover:border-sky-300 hover:text-sky-700">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                원본 공고
+              </a>
+            </div>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <a href="#overview" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">소개</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">프로젝트 소개</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">프로젝트 분석, 핵심 요구사항 정리, 제안 포인트</p>
+            </a>
+            <a href="#estimate" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">비용</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">견적서</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">항목별 비용 산출 근거 및 상세 견적</p>
+            </a>
+            <a href="#manday" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">공수</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">공수계산서</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">기능별 개발 공수(man-day) 산출 내역</p>
+            </a>
+            <a href="#prd" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">기획</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">PRD</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">기능 요구사항 정의서, 사용자 스토리, 기술 제약</p>
+            </a>
+            <a href="#timeline" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">일정</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">일정 제안</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">단계별 마일스톤 및 산출물 일정표</p>
+            </a>
+            <a href="#portfolio" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">경험</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">유사 프로젝트 경험</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">유사 프로젝트 수행 경험 및 기술 스택</p>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">60일</p>
+              <p class="mt-1 text-sm text-slate-500">총 개발 기간</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">STGNN</p>
+              <p class="mt-1 text-sm text-slate-500">핵심 모델 아키텍처</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">40 M/D</p>
+              <p class="mt-1 text-sm text-slate-500">산출 공수</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">3건</p>
+              <p class="mt-1 text-sm text-slate-500">관련 AI/데이터 프로젝트</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50 to-brand-50 p-6 text-center shadow-soft md:p-10">
+            <h2 class="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">함께 만들어 가겠습니다</h2>
+            <p class="mx-auto mt-3 max-w-lg text-sm leading-7 text-slate-600">각 메뉴를 클릭하시면 상세 내용을 확인하실 수 있습니다.</p>
+          </div>
+        </div>
+
+        <div id="page-overview" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>프로젝트 소개</h1>
+              <blockquote>STGNN(시공간 그래프 신경망) 기반으로 가축 농장 바이러스 확산 경로를 정밀 예측하고, 기존 웹 SaaS 화면에 결과를 연동하는 AI 알고리즘 고도화 프로젝트입니다.</blockquote>
+
+              <h2>프로젝트 개요</h2>
+              <table>
+                <tr><th>항목</th><th>내용</th></tr>
+                <tr><td>프로젝트명</td><td><a href="https://www.wishket.com/project/155365/" target="_blank" rel="noopener noreferrer" class="text-sky-700 underline decoration-sky-300 hover:decoration-sky-500">농장 바이러스 확산 방역 내비게이션 AI 알고리즘 고도화</a></td></tr>
+                <tr><td>카테고리</td><td>웹 SaaS·솔루션 / 데이터 분석·BI / 기술 자문·가이드</td></tr>
+                <tr><td>제안 금액</td><td>11,700,000원 (VAT 별도, 정부지원금 예산 1,300만원 범위 이내)</td></tr>
+                <tr><td>제안 기간</td><td>60일 (계약 체결 직후 즉시 착수)</td></tr>
+                <tr><td>핵심 기술</td><td>Python, PyTorch, TensorFlow, STGNN(PyTorch Geometric), FastAPI, Docker, 클라우드 GPU</td></tr>
+              </table>
+
+              <h2>핵심 요구사항 분석</h2>
+              <ul>
+                <li>STGNN 모델 기반 시공간 바이러스 확산 예측 로직 구현</li>
+                <li>가상 농장 위치 데이터 기반 확산 시뮬레이션 변수 로직 구현 및 최적화</li>
+                <li>외부 수급 예정인 실제 농장 데이터 파이프라인 구조 설계 (확장 가능 스키마)</li>
+                <li>바이러스 발생 농장 기준 주변 확산 가능 지역 매핑 결과값 출력</li>
+                <li>클라우드 환경 내 알고리즘 연산 및 추론 처리 속도 향상</li>
+                <li>기존 웹 SaaS 화면에 고도화 결과값 연동 및 시각화 백엔드 인터페이스 개발</li>
+                <li>소스 코드 원본 납품 + 학습/추론 재현 가능한 파이프라인 문서화</li>
+              </ul>
+
+              <h2>제안 포인트</h2>
+              <h3>1. STGNN 아키텍처 후보 비교 평가</h3>
+              <p>전염병 확산 예측 도메인에서 검증된 ST-GCN, A3T-GCN, MPNN-LSTM 계열 모델을 비교 평가한 후, 농장 노드 수·시계열 길이·연산 비용을 고려하여 도메인 적합 모델을 최종 선정합니다. 기존 초기 알고리즘 구조를 유지하면서 그래프 어텐션 및 시간 게이팅 메커니즘을 단계적으로 보강하여 예측 정확도(F1, AUC, RMSE)를 개선합니다.</p>
+
+              <h3>2. 확장 가능한 데이터 파이프라인 설계</h3>
+              <p>현재 가상 농장 데이터로 진행 중인 시뮬레이션이 향후 실제 농장 데이터로 자연스럽게 전환되도록 노드 특성(좌표·가축 종·사육두수·이동 이력)과 엣지 특성(거리·차량 이동·인접도·바람·기온 등 환경 변수)을 분리한 표준 스키마를 설계합니다. 데이터 검증, 결측 보정, 시간 정렬 단계를 모듈화하여 데이터 소스가 바뀌어도 동일 학습/추론 파이프라인이 동작하도록 합니다.</p>
+
+              <h3>3. 클라우드 GPU 기반 학습/추론 최적화</h3>
+              <p>AWS SageMaker 또는 GCP Vertex AI 환경에서 재현 가능한 학습 파이프라인을 구축하고, MLflow로 실험 추적을 관리합니다. 추론 시간은 ONNX/TorchScript 변환과 배치 최적화로 단축하여 웹 SaaS 응답 속도 요구를 만족시킵니다.</p>
+
+              <h3>4. 웹 SaaS 무중단 연동</h3>
+              <p>기존 SaaS 코드 베이스와 연동 명세서를 검토한 뒤, 예측 결과를 GeoJSON 또는 벡터 타일 형태로 반환하는 REST API를 별도 게이트웨이로 추가합니다. 기존 화면 흐름을 깨지 않도록 점진적 통합 전략을 적용하며, 시각화 레이어가 결과값을 그대로 소비할 수 있도록 응답 스키마를 합의합니다.</p>
+
+              <h3>5. 정부지원금 사업 운영 적합성</h3>
+              <p>정부지원 사업 특성상 산출물의 완성도와 문서화가 1순위라는 점을 인지하여, 소스 코드와 함께 알고리즘 설계 문서, 데이터 파이프라인 명세, 학습/평가 리포트, 재현 가이드를 빠짐없이 납품합니다. 1300만원 예산 범위를 엄수합니다.</p>
+
+              <h2>사용 기술 및 툴</h2>
+              <h3>개발 기술</h3>
+              <div class="flex flex-wrap gap-2 not-prose mb-4">
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Python 3.11</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">PyTorch 2.x</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">PyTorch Geometric</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">TensorFlow 2.x</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">NumPy / Pandas</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">scikit-learn</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">GeoPandas</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">FastAPI</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Docker</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">MLflow</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">AWS SageMaker / GCP Vertex AI</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">ONNX / TorchScript</span>
+              </div>
+              <h3>협업 및 커뮤니케이션</h3>
+              <div class="flex flex-wrap gap-2 not-prose">
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Slack / 카카오톡</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Notion / Google Docs</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Zoom / Google Meet</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">GitHub Issues</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div id="page-estimate" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>견적서</h1>
+              <blockquote>본 견적서는 STGNN 알고리즘 고도화 및 기존 웹 SaaS 연동 요구사항 분석을 기반으로 산출되었습니다.</blockquote>
+
+              <h2>견적 요약</h2>
+              <table>
+                <tr><th>항목</th><th>내용</th></tr>
+                <tr><td>프로젝트명</td><td>농장 바이러스 확산 방역 내비게이션 AI 알고리즘 고도화</td></tr>
+                <tr><td>제안 금액</td><td><strong>11,700,000원 (VAT 별도)</strong></td></tr>
+                <tr><td>제안 기간</td><td>60일</td></tr>
+                <tr><td>견적 유효기간</td><td>제안일로부터 30일</td></tr>
+              </table>
+
+              <h2>상세 견적 내역</h2>
+              <table>
+                <thead>
+                  <tr><th>구분</th><th>항목</th><th>수량</th><th>단가</th><th>금액</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>기획/설계</td><td>AI 알고리즘 고도화 방안 설계 및 데이터 파이프라인 기획</td><td>1식</td><td>-</td><td>1,170,000원</td></tr>
+                  <tr><td>AI 알고리즘</td><td>STGNN 모델 고도화 (시공간 확산 예측 로직 구현·튜닝)</td><td>1식</td><td>-</td><td>4,680,000원</td></tr>
+                  <tr><td>데이터 파이프라인</td><td>가상/실제 농장 데이터 전처리, 시뮬레이션 변수 로직, 표준 스키마</td><td>1식</td><td>-</td><td>1,755,000원</td></tr>
+                  <tr><td>인프라</td><td>클라우드 GPU 학습 환경 구축, 실험 추적(MLflow), 추론 최적화</td><td>1식</td><td>-</td><td>1,170,000원</td></tr>
+                  <tr><td>백엔드 연동</td><td>예측 결과 REST API, 시각화 백엔드 인터페이스, 기존 웹 SaaS 연동</td><td>1식</td><td>-</td><td>1,989,000원</td></tr>
+                  <tr><td>QA/배포</td><td>모델 평가, 통합 테스트, 배포, 문서화 및 인수인계</td><td>1식</td><td>-</td><td>936,000원</td></tr>
+                </tbody>
+                <tfoot>
+                  <tr><th colspan="4">합계 (VAT 별도)</th><th>11,700,000원</th></tr>
+                </tfoot>
+              </table>
+
+              <h2>산정 근거</h2>
+              <ul>
+                <li>정부지원금 1,300만원 예산 범위를 엄수하여 그 90% 수준(11,700,000원)으로 제안</li>
+                <li>STGNN 모델 고도화가 전체 공수의 40%로 가장 큰 비중을 차지 (모델 비교 평가 + 튜닝 + 평가 사이클 반영)</li>
+                <li>유사 AI/데이터 분석 프로젝트 수행 경험 기반의 효율적 개발로 일정·비용 안정성 확보</li>
+                <li>클라이언트 자사 개발자 1명·기술자 1명과의 협업 비용(요구사항 미팅, 산출물 리뷰)을 일정에 반영</li>
+              </ul>
+
+              <h2>포함 사항</h2>
+              <ul>
+                <li>소스 코드 원본 일체 (모델 학습·평가·추론·API 코드)</li>
+                <li>알고리즘 설계 문서, 데이터 파이프라인 명세, API 명세서</li>
+                <li>학습·평가 리포트(F1/AUC/RMSE 등 지표) 및 재현 가이드</li>
+                <li>클라우드 학습 환경 1회 세팅 및 배포 가이드</li>
+                <li>1개월 무상 하자 보수 (납품 후)</li>
+              </ul>
+
+              <h2>불포함 사항</h2>
+              <ul>
+                <li>클라우드 인프라 사용 비용 (AWS·GCP GPU 인스턴스, 스토리지 등)</li>
+                <li>외부 유료 데이터셋·API 사용 비용</li>
+                <li>기존 웹 SaaS 프론트엔드 UI 신규 개발 (백엔드 연동 인터페이스까지 포함)</li>
+                <li>하자 보수 기간 이후 유지보수·추가 모델 재학습</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <div id="page-manday" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>공수계산서</h1>
+              <blockquote>기능별 개발 공수(Man-Day)를 산출하여 일정과 비용의 근거를 제시합니다.</blockquote>
+
+              <h2>공수 요약</h2>
+              <table>
+                <tr><th>구분</th><th>공수 (M/D)</th><th>비율</th></tr>
+                <tr><td>기획/설계</td><td>5 M/D</td><td>12.5%</td></tr>
+                <tr><td>AI 알고리즘 (STGNN)</td><td>16 M/D</td><td>40.0%</td></tr>
+                <tr><td>데이터 파이프라인</td><td>6 M/D</td><td>15.0%</td></tr>
+                <tr><td>클라우드 학습 인프라</td><td>4 M/D</td><td>10.0%</td></tr>
+                <tr><td>백엔드 연동/시각화 API</td><td>7 M/D</td><td>17.5%</td></tr>
+                <tr><td>QA/배포/문서화</td><td>2 M/D</td><td>5.0%</td></tr>
+                <tr><th>합계</th><th>40 M/D</th><th>100%</th></tr>
+              </table>
+
+              <h2>기능별 상세 공수</h2>
+              <table>
+                <thead>
+                  <tr><th>기능</th><th>세부 작업</th><th>담당</th><th>공수 (M/D)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td rowspan="3">기획/설계</td><td>기존 SaaS·알고리즘 코드 분석 및 인수인계</td><td>설계</td><td>1.5</td></tr>
+                  <tr><td>STGNN 후보 모델 비교 평가 계획서 작성</td><td>설계</td><td>1.5</td></tr>
+                  <tr><td>데이터 파이프라인 아키텍처 설계 (노드/엣지 스키마)</td><td>설계</td><td>2.0</td></tr>
+
+                  <tr><td rowspan="4">데이터 전처리 / 파이프라인</td><td>가상 농장 위치 데이터 정제 및 그래프 구조 변환</td><td>데이터</td><td>1.5</td></tr>
+                  <tr><td>확산 시뮬레이션 변수 로직 구현 및 검증</td><td>데이터</td><td>2.0</td></tr>
+                  <tr><td>외부 실제 농장 데이터 수신 파이프라인 구조 설계</td><td>데이터</td><td>1.5</td></tr>
+                  <tr><td>바이러스 확산 영향 변수 추가 및 피처 엔지니어링</td><td>데이터</td><td>1.0</td></tr>
+
+                  <tr><td rowspan="4">AI 알고리즘 고도화</td><td>STGNN 모델 구조 설계 및 베이스라인 구현</td><td>AI/ML</td><td>4.0</td></tr>
+                  <tr><td>시공간 확산 예측 로직(어텐션·시간 게이팅) 구현</td><td>AI/ML</td><td>5.0</td></tr>
+                  <tr><td>모델 학습·튜닝 및 평가 사이클</td><td>AI/ML</td><td>4.0</td></tr>
+                  <tr><td>주변 확산 가능 지역 매핑 결과값 출력 로직</td><td>AI/ML</td><td>3.0</td></tr>
+
+                  <tr><td rowspan="3">클라우드 학습 인프라</td><td>학습 환경 셋업 (SageMaker/Vertex AI 선정·구성)</td><td>인프라</td><td>1.5</td></tr>
+                  <tr><td>MLflow 실험 추적 및 재현 가이드 작성</td><td>인프라</td><td>1.0</td></tr>
+                  <tr><td>추론 최적화 (ONNX/TorchScript 변환·배치 튜닝)</td><td>인프라</td><td>1.5</td></tr>
+
+                  <tr><td rowspan="3">웹 SaaS 연동</td><td>예측 결과 GeoJSON/벡터 타일 응답 스키마 합의</td><td>백엔드</td><td>1.5</td></tr>
+                  <tr><td>REST API 게이트웨이 구현 및 기존 SaaS 연동</td><td>백엔드</td><td>3.5</td></tr>
+                  <tr><td>시각화 레이어용 백엔드 데이터 인터페이스</td><td>백엔드</td><td>2.0</td></tr>
+
+                  <tr><td rowspan="2">QA / 배포</td><td>모델 평가 리포트·통합 테스트</td><td>QA</td><td>1.0</td></tr>
+                  <tr><td>배포·인수인계·문서화</td><td>배포</td><td>1.0</td></tr>
+                </tbody>
+              </table>
+
+              <h2>산정 기준</h2>
+              <ul>
+                <li>1 M/D = 8시간 기준 (1인 1일 작업량)</li>
+                <li>주 5일 근무 기준, 달력 60일 동안 약 43 영업일 활용</li>
+                <li>버퍼 10~15% 포함 (모델 튜닝 반복 및 데이터 검증)</li>
+                <li>유사 AI/데이터 분석 프로젝트 수행 경험 기반 효율적 개발</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <div id="page-prd" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>PRD (Product Requirements Document)</h1>
+              <blockquote>프로젝트 요구사항을 정의하고 기능 범위를 명확히 합니다.</blockquote>
+
+              <h2>1. 프로젝트 배경 및 목적</h2>
+              <p>현재 Python·TensorFlow·PyTorch 기반의 가축 농장 바이러스 확산 경로 예측 초기 알고리즘과 웹 기반 SaaS PC 프로그램이 운영 중이며, 가상의 농장 위치 데이터로 시뮬레이션이 진행되고 있습니다. 본 프로젝트는 실제 바이러스 확산 시 주변 농장으로 퍼지는 경로를 정확히 예측할 수 있도록 STGNN 기반의 AI 알고리즘을 고도화하고, 그 결과를 기존 웹 SaaS에 연동하여 방역 내비게이션 기능을 강화하는 것을 목표로 합니다.</p>
+
+              <h2>2. 사용자 정의</h2>
+              <table>
+                <thead>
+                  <tr><th>사용자 유형</th><th>설명</th><th>주요 기능</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>방역 담당자</td><td>지자체·정부 방역 관계자</td><td>바이러스 발생 농장 입력, 주변 확산 가능 지역 지도 확인, 방역 우선순위 의사결정</td></tr>
+                  <tr><td>농장 관리자</td><td>가축 농장 운영자</td><td>주변 확산 위험도 모니터링, 알림 수신</td></tr>
+                  <tr><td>시스템 운영자</td><td>SaaS 운영팀</td><td>모델 학습 트리거, 데이터 파이프라인 모니터링, 결과 검증</td></tr>
+                </tbody>
+              </table>
+
+              <h2>3. 기능 요구사항</h2>
+              <h3>3.1 데이터 전처리 및 시뮬레이션 환경 연동</h3>
+              <ul>
+                <li><strong>[필수]</strong> 가상 농장 위치 데이터 기반 확산 시뮬레이션 변수 로직 구현</li>
+                <li><strong>[필수]</strong> 외부 수급 예정인 실제 농장 데이터 파이프라인 구조 설계 (추후 데이터 소스 교체 가능)</li>
+                <li><strong>[필수]</strong> 바이러스 확산 영향 변수(거리·이동·환경 등) 추가 적용 및 최적화</li>
+                <li><strong>[필수]</strong> 결측·이상치 보정 및 시간 정렬 처리</li>
+              </ul>
+              <h3>3.2 방역 내비게이션 AI 알고리즘 고도화</h3>
+              <ul>
+                <li><strong>[필수]</strong> STGNN 모델 기반 시공간 바이러스 확산 예측 로직 구현</li>
+                <li><strong>[필수]</strong> 바이러스 발생 농장 기준 주변 확산 가능 지역 매핑 결과값 출력</li>
+                <li><strong>[필수]</strong> 후보 STGNN 모델(ST-GCN, A3T-GCN, MPNN-LSTM 등) 비교 평가 후 최종 모델 확정</li>
+                <li><strong>[필수]</strong> 클라우드 환경 내 알고리즘 연산 및 추론 처리 속도 향상</li>
+                <li><strong>[선택]</strong> 예측 신뢰 구간(불확실성) 제공</li>
+              </ul>
+              <h3>3.3 기존 웹 SaaS 연동</h3>
+              <ul>
+                <li><strong>[필수]</strong> 고도화된 AI 알고리즘 결과값을 기존 웹 서비스 화면에 연동 적용</li>
+                <li><strong>[필수]</strong> 전파 예측 결과 시각화를 위한 백엔드 데이터 인터페이스 개발 (GeoJSON / 벡터 타일)</li>
+                <li><strong>[필수]</strong> 예측 요청·결과 조회 REST API</li>
+              </ul>
+
+              <h2>4. 비기능 요구사항</h2>
+              <table>
+                <thead>
+                  <tr><th>항목</th><th>요구사항</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>예측 정확도</td><td>기존 베이스라인 대비 F1·AUC 개선 (구체 수치는 미팅 시 협의)</td></tr>
+                  <tr><td>추론 응답 시간</td><td>단일 발생점 기준 5초 이내 결과 반환 목표</td></tr>
+                  <tr><td>확장성</td><td>가상 데이터→실제 데이터 전환 시 파이프라인 무중단 교체</td></tr>
+                  <tr><td>재현성</td><td>MLflow 기반 실험 추적·재현 가이드 제공</td></tr>
+                  <tr><td>보안</td><td>HTTPS, API 키 기반 접근 제어, 민감 데이터 비식별 처리</td></tr>
+                </tbody>
+              </table>
+
+              <h2>5. 기술 제약사항</h2>
+              <ul>
+                <li>기존 알고리즘 및 웹 SaaS의 Python·TensorFlow·PyTorch 스택을 유지하며 STGNN 모듈을 추가</li>
+                <li>기존 웹 SaaS 화면 흐름을 깨지 않는 점진적 통합 방식을 채택</li>
+                <li>클라이언트 자사 개발자·기술자와 주간 동기화 (산출물 1순위 원칙 반영)</li>
+                <li>정부지원 사업으로 1,300만원 예산 범위 엄수</li>
+              </ul>
+
+              <h2>6. 범위 외 사항 (Out of Scope)</h2>
+              <ul>
+                <li>기존 웹 SaaS 프론트엔드 UI/UX 신규 디자인 및 구현</li>
+                <li>운영 데이터(실제 농장 데이터) 자체 수집 및 정제 사업</li>
+                <li>모바일 앱 신규 개발</li>
+                <li>장기 운영 모니터링 및 모델 재학습 자동화 (납품 후 별도 협의)</li>
+                <li>클라우드 인프라 비용 부담</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <div id="page-timeline" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>일정 제안</h1>
+              <blockquote>총 60일 기준 단계별 마일스톤 및 산출물을 제안합니다. 7월 내 최종 납품 목표를 충족합니다.</blockquote>
+
+              <h2>전체 일정 요약</h2>
+              <table>
+                <thead>
+                  <tr><th>단계</th><th>기간</th><th>주요 산출물</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Phase 1: 분석·설계</td><td>Day 1–10</td><td>코드/데이터 분석 보고서, 모델 비교 평가 계획서, 파이프라인 아키텍처 설계서</td></tr>
+                  <tr><td>Phase 2: 데이터 파이프라인</td><td>Day 11–20</td><td>전처리·시뮬레이션 변수 로직, 표준 스키마, 실제 데이터 수신 인터페이스 구조</td></tr>
+                  <tr><td>Phase 3: STGNN 모델 고도화</td><td>Day 21–40</td><td>STGNN 모델 구현, 시공간 예측 로직, 1차 학습·평가 리포트</td></tr>
+                  <tr><td>Phase 4: 클라우드 학습/추론 최적화</td><td>Day 41–48</td><td>클라우드 학습 환경, MLflow 추적, ONNX/TorchScript 추론 모듈</td></tr>
+                  <tr><td>Phase 5: 웹 SaaS 연동</td><td>Day 49–55</td><td>예측 결과 REST API, 시각화 백엔드 인터페이스, 기존 SaaS 통합</td></tr>
+                  <tr><td>Phase 6: QA · 납품</td><td>Day 56–60</td><td>통합 테스트, 최종 평가 리포트, 소스 코드 원본, 재현 가이드</td></tr>
+                </tbody>
+              </table>
+            </article>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <h2 class="mb-4 text-sm font-semibold tracking-[0.14em] text-slate-500">상세 타임라인</h2>
+            <div class="timeline">
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 1</p>
+                <h4 class="text-base font-semibold text-slate-900">분석 및 설계</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 1–10</p>
+                <p class="text-sm leading-7 text-slate-600">기존 SaaS·초기 알고리즘 코드 인수, 가상 농장 데이터 구조 분석, STGNN 후보 모델 비교 평가 계획, 데이터 파이프라인 아키텍처 설계.</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 분석 보고서, 모델 평가 계획서, 파이프라인 아키텍처 설계서</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 2</p>
+                <h4 class="text-base font-semibold text-slate-900">데이터 전처리 및 시뮬레이션 변수 로직</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 11–20</p>
+                <p class="text-sm leading-7 text-slate-600">가상 농장 데이터 → 그래프 구조 변환, 확산 시뮬레이션 변수 로직 구현, 외부 실제 데이터 수신 파이프라인 구조 설계, 확산 영향 변수 추가.</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 데이터 파이프라인 코드, 표준 스키마 명세, 변수 정의서</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 3</p>
+                <h4 class="text-base font-semibold text-slate-900">STGNN 모델 고도화</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 21–40</p>
+                <p class="text-sm leading-7 text-slate-600">STGNN 아키텍처 구현, 시공간 어텐션·시간 게이팅 도입, 학습·튜닝 사이클, 주변 확산 가능 지역 매핑 결과값 출력 로직, 1차 평가.</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 모델 코드, 학습 스크립트, 1차 평가 리포트(F1/AUC/RMSE)</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 4</p>
+                <h4 class="text-base font-semibold text-slate-900">클라우드 학습·추론 최적화</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 41–48</p>
+                <p class="text-sm leading-7 text-slate-600">SageMaker/Vertex AI 학습 환경 구성, MLflow 실험 추적, ONNX/TorchScript 추론 변환, 추론 응답 시간 튜닝.</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 클라우드 학습 환경 IaC, 추론 모듈, 재현 가이드</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 5</p>
+                <h4 class="text-base font-semibold text-slate-900">웹 SaaS 연동</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 49–55</p>
+                <p class="text-sm leading-7 text-slate-600">예측 결과 응답 스키마 합의, REST API 게이트웨이 구현, 시각화 백엔드 인터페이스 개발, 기존 SaaS 통합 테스트.</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: API 명세서, 연동 코드, 통합 테스트 결과</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 6</p>
+                <h4 class="text-base font-semibold text-slate-900">QA · 납품</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 56–60</p>
+                <p class="text-sm leading-7 text-slate-600">최종 평가, 통합 회귀 테스트, 문서화, 소스 코드 원본 납품 및 인수인계 미팅.</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 최종 평가 리포트, 소스 코드 원본, 인수인계 문서</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h2>마일스톤 체크포인트</h2>
+              <table>
+                <thead>
+                  <tr><th>마일스톤</th><th>시점</th><th>검수 기준</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>M1: 분석·설계 완료</td><td>Day 10</td><td>분석 보고서·모델 평가 계획서·파이프라인 설계서 승인</td></tr>
+                  <tr><td>M2: 데이터 파이프라인 완료</td><td>Day 20</td><td>시뮬레이션 변수 로직 동작, 표준 스키마 합의</td></tr>
+                  <tr><td>M3: STGNN 1차 모델 완료</td><td>Day 40</td><td>1차 평가 리포트 공유, 베이스라인 대비 지표 개선 확인</td></tr>
+                  <tr><td>M4: 클라우드 추론 최적화</td><td>Day 48</td><td>추론 응답 시간 목표 달성 확인</td></tr>
+                  <tr><td>M5: SaaS 통합</td><td>Day 55</td><td>예측 결과가 기존 SaaS 화면에 정상 표출되는 통합 테스트 통과</td></tr>
+                  <tr><td>M6: 최종 납품</td><td>Day 60</td><td>소스 코드·문서 일체 인수, 최종 평가 리포트 승인</td></tr>
+                </tbody>
+              </table>
+
+              <h2>커뮤니케이션 계획</h2>
+              <table>
+                <tr><th>항목</th><th>방식</th><th>주기</th></tr>
+                <tr><td>일일 진행 공유</td><td>Slack / 카카오톡</td><td>매일</td></tr>
+                <tr><td>주간 미팅 (자사 개발자·기술자 1명씩 참여)</td><td>Zoom / Google Meet</td><td>주 1회</td></tr>
+                <tr><td>마일스톤 리뷰</td><td>화면 공유 + 산출물 문서</td><td>단계 완료 시</td></tr>
+                <tr><td>이슈 트래킹</td><td>GitHub Issues</td><td>상시</td></tr>
+              </table>
+            </article>
+          </div>
+        </div>
+
+        <div id="page-portfolio" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>유사 프로젝트 경험</h1>
+              <blockquote>본 프로젝트와 유사한 AI/ML, 데이터 분석, 백엔드 연동 경험을 소개합니다.</blockquote>
+            </article>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">3건</p>
+              <p class="mt-1 text-sm text-slate-500">AI/데이터 관련 프로젝트</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">134+</p>
+              <p class="mt-1 text-sm text-slate-500">AI 스킬 모듈 운영</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">200+</p>
+              <p class="mt-1 text-sm text-slate-500">대규모 API 엔드포인트</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">AWS CDK</p>
+              <p class="mt-1 text-sm text-slate-500">클라우드 IaC 운영</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">AI · 자동화</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">AI Agent — AI-Native 개발 프레임워크</h3>
+              <p class="mt-1 text-sm text-slate-400">AI / 자동화 / 개발 도구 · 2025년 운영 중</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>멀티 에이전트 오케스트레이션과 134+ 스킬 모듈, 12 품질 게이트를 갖춘 AI-Native 개발 프레임워크. 페르소나 기반 개발과 Knowledge-as-Code 운영.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>멀티 에이전트(Claude·Gemini·Codex·Jules) 오케스트레이션</li>
+                  <li>134+ AI 스킬 모듈 동적 활성화</li>
+                  <li>MCP 기반 도구 통합 및 자동화 파이프라인</li>
+                  <li>839 지식 문서 + 236 커밋 47일 운영</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p>AI/ML 모델·자동화 파이프라인 설계, Python/TypeScript 스택 운영, 학습·추론 워크플로우 구축 경험이 STGNN 모델 고도화·재현 파이프라인 설계에 직접 적용됩니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">TypeScript</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Python</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Claude Agent SDK</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">MCP</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">PostgreSQL</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Hono</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">핀테크 · AI 분석</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">Series-B — VC 펀드 관리 플랫폼 & AI 투자 보고서</h3>
+              <p class="mt-1 text-sm text-slate-400">핀테크 / VC / AI 분석 · 2023.11~2024.12 (14개월)</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>VC 펀드 라이프사이클 관리(GP/LP/스타트업) 플랫폼. ChatGPT 기반 AI 투자 보고서 자동 생성, 대규모 데이터 분석 백엔드, 시각화 인터페이스, 200+ API 엔드포인트 운영.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>AI 모델 연동 보고서 자동 생성 파이프라인</li>
+                  <li>대시보드 시각화를 위한 백엔드 데이터 인터페이스</li>
+                  <li>22 도메인 모듈 · 80+ 엔티티 · 200~300+ API 엔드포인트</li>
+                  <li>5계층 보안·DLP·GeoIP</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p>AI 모델 추론 결과를 백엔드 API로 가공하여 기존 웹 화면 시각화 레이어에 연동한 경험이, 본 프로젝트의 STGNN 결과 → SaaS 시각화 연동 구조와 직접 일치합니다. 대규모 데이터 파이프라인 운영 경험도 확장 가능 스키마 설계에 적용됩니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">NestJS 10</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Next.js 13</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">MySQL</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">OpenAI API</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">AWS</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">B2B SaaS · 헬스케어 AI</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">Harmony Link — 시니어 주간보호 관리 플랫폼 & AI 건강 분석</h3>
+              <p class="mt-1 text-sm text-slate-400">B2B SaaS / 헬스케어 / AI 분석 · 2025 (약 6개월)</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>시니어 주간보호 시설을 위한 통합 관리 플랫폼. OpenAI 기반 건강 분석, 멀티테넌트 아키텍처, AWS CDK 기반 IaC, 6 플랫폼 지원.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>OpenAI 기반 AI 건강 분석 결과 → 백엔드 API → 화면 연동</li>
+                  <li>케어 로그·투약 데이터 파이프라인 운영</li>
+                  <li>140+ API 엔드포인트, 133K+ LOC</li>
+                  <li>AWS CDK 기반 클라우드 인프라 자동화</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p>AI 분석 결과를 백엔드 API로 정형화하여 기존 화면에 시각화 연동한 구조가 본 프로젝트의 STGNN 결과 연동과 동일한 패턴입니다. AWS CDK 기반 클라우드 인프라 운영 경험은 클라우드 학습 환경 구축에 그대로 활용됩니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">NestJS</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Next.js</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">AWS CDK</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">OpenAI</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">MySQL</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Docker</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50 to-brand-50 p-6 text-center shadow-soft md:p-10">
+            <h2 class="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">함께 만들어 가겠습니다</h2>
+            <p class="mx-auto mt-3 max-w-lg text-sm leading-7 text-slate-600">프로젝트에 대해 더 자세한 논의를 원하시면 미팅을 신청해 주세요.</p>
+          </div>
+        </div>
+
+        <div id="page-nav" class="mt-6 flex items-center justify-between gap-4" style="display:none;">
+          <a id="nav-prev" href="#home"
+             class="group flex items-center gap-2 rounded-2xl border border-slate-200/70 bg-white/90 px-5 py-3 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+            <svg class="w-5 h-5 text-slate-400 transition group-hover:text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            <span>
+              <span class="block text-xs text-slate-400">이전</span>
+              <span id="nav-prev-label" class="block text-sm font-semibold text-slate-700 group-hover:text-sky-700">홈</span>
+            </span>
+          </a>
+          <a id="nav-next" href="#overview"
+             class="group flex items-center gap-2 rounded-2xl border border-slate-200/70 bg-white/90 px-5 py-3 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white text-right ml-auto">
+            <span>
+              <span class="block text-xs text-slate-400">다음</span>
+              <span id="nav-next-label" class="block text-sm font-semibold text-slate-700 group-hover:text-sky-700">프로젝트 소개</span>
+            </span>
+            <svg class="w-5 h-5 text-slate-400 transition group-hover:text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="mt-10 border-t border-slate-200 pt-6 text-xs text-slate-500">
+      &copy; 2026 &middot; 본 제안서는 농장 바이러스 확산 방역 내비게이션 AI 알고리즘 고도화 프로젝트를 위해 작성되었습니다.
+    </footer>
+  </div>
+
+  <script>
+    const pages = ['home', 'overview', 'estimate', 'manday', 'prd', 'timeline', 'portfolio'];
+    const pageLabels = {
+      home: '홈', overview: '프로젝트 소개', estimate: '견적서',
+      manday: '공수계산서', prd: 'PRD', timeline: '일정 제안', portfolio: '유사 프로젝트 경험'
+    };
+
+    function navigate(pageId) {
+      if (!pages.includes(pageId)) pageId = 'home';
+      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('page-' + pageId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-link').forEach(link => {
+        if (link.dataset.page === pageId) {
+          link.className = 'nav-link block rounded-xl border px-3 py-2 text-sm border-sky-200 bg-sky-50 font-medium text-sky-700';
+        } else {
+          link.className = 'nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900';
+        }
+      });
+      updatePageNav(pageId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      closeSidebar();
+    }
+
+    function updatePageNav(pageId) {
+      const nav = document.getElementById('page-nav');
+      const idx = pages.indexOf(pageId);
+      const prevBtn = document.getElementById('nav-prev');
+      const nextBtn = document.getElementById('nav-next');
+      const prevLabel = document.getElementById('nav-prev-label');
+      const nextLabel = document.getElementById('nav-next-label');
+      nav.style.display = (pageId === 'home') ? 'none' : 'flex';
+      if (idx > 0) {
+        prevBtn.href = '#' + pages[idx - 1];
+        prevLabel.textContent = pageLabels[pages[idx - 1]];
+        prevBtn.style.visibility = 'visible';
+      } else {
+        prevBtn.style.visibility = 'hidden';
+      }
+      if (idx < pages.length - 1) {
+        nextBtn.href = '#' + pages[idx + 1];
+        nextLabel.textContent = pageLabels[pages[idx + 1]];
+        nextBtn.style.visibility = 'visible';
+      } else {
+        nextBtn.style.visibility = 'hidden';
+      }
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebar-backdrop').classList.remove('open');
+    }
+
+    function handleHash() {
+      const hash = (location.hash || '#home').replace('#', '');
+      navigate(hash);
+    }
+    window.addEventListener('hashchange', handleHash);
+    window.addEventListener('DOMContentLoaded', handleHash);
+
+    document.getElementById('sidebar-toggle').addEventListener('click', function() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebar-backdrop').classList.toggle('open');
+    });
+  </script>
+</body>
+</html>
