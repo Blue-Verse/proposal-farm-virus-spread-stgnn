@@ -113,4 +113,134 @@ job:
 
 ## 6. 최종 산출물
 
-> 8단계 완료 후 추가 예정.
+### 6.1 제안서 사이트 URL
+- 배포 URL: https://proposal-router.claude-ai-b27.workers.dev/proposal-farm-virus-spread-stgnn/
+- GitHub: https://github.com/Blue-Verse/proposal-farm-virus-spread-stgnn
+
+### 6.2 지원 금액 (복사용)
+
+```
+11,700,000원
+```
+
+VAT 별도. 정부지원금 1,300만원 예산 범위 내(13,000,000원의 90%).
+
+### 6.3 지원 기간 (복사용)
+
+```
+60일
+```
+
+클라이언트 희망 일정 그대로 채택. 7월 내 최종 납품 목표.
+
+### 6.4 클라이언트 질문 답변
+
+해당 사항 없음 (공고 내 클라이언트 질문 미존재).
+
+### 6.5 지원 내용 (전체 텍스트, 복사용)
+
+```
+안녕하세요, 농장 바이러스 확산 방역 내비게이션 AI 알고리즘 고도화 프로젝트에 지원합니다.
+
+본 프로젝트에 대한 상세 제안서(견적서, 공수계산서, PRD, 일정, 포트폴리오)를 별도 페이지로 준비하였습니다. 아래 링크에서 확인해 주시면 감사하겠습니다.
+▶ 제안서 상세 페이지: https://proposal-router.claude-ai-b27.workers.dev/proposal-farm-virus-spread-stgnn/
+▶ 위시켓 포트폴리오: https://www.wishket.com/partners/p/blueverse1/
+
+---
+
+<프로젝트 진행 제안>
+
+■ 프로젝트 분석
+- 현재 Python·TensorFlow·PyTorch 기반 초기 알고리즘과 웹 SaaS PC 프로그램이 운영 중이며, 가상 농장 위치 데이터로 시뮬레이션을 진행 중인 상태로 이해하고 있습니다.
+- 본 프로젝트의 핵심은 STGNN(시공간 그래프 신경망) 기반으로 시공간 의존성을 학습하여 바이러스 발생 농장 기준 주변 확산 가능 지역을 정확히 매핑하는 알고리즘 고도화입니다.
+- 후보 STGNN 모델(ST-GCN, A3T-GCN, MPNN-LSTM)을 비교 평가한 후, 농장 노드 수·시계열 길이·연산 비용을 고려해 도메인 적합 모델을 선정합니다.
+- 가상 농장 데이터 → 외부 실제 농장 데이터로 자연스럽게 전환되도록 노드/엣지 특성을 분리한 확장 가능 표준 스키마를 설계합니다.
+- 클라우드 GPU(SageMaker/Vertex AI) 학습 환경과 MLflow 실험 추적, ONNX/TorchScript 추론 최적화로 처리 속도 요구를 충족합니다.
+- 기존 웹 SaaS 화면 흐름을 깨지 않는 점진적 통합 방식으로 예측 결과 REST API와 시각화 백엔드 인터페이스를 연동합니다.
+
+■ 작업 일정
+
+[Phase 1: 분석·설계] Day 1–10
+- 기존 SaaS·초기 알고리즘 코드 인수, STGNN 후보 모델 비교 평가 계획서, 데이터 파이프라인 아키텍처 설계
+
+[Phase 2: 데이터 전처리·파이프라인] Day 11–20
+- 가상 농장 데이터 그래프 변환, 확산 시뮬레이션 변수 로직, 실제 데이터 수신 파이프라인 구조, 영향 변수 추가
+
+[Phase 3: STGNN 모델 고도화] Day 21–40
+- STGNN 모델 구현, 시공간 어텐션·시간 게이팅, 학습·튜닝 사이클, 주변 확산 가능 지역 매핑 출력, 1차 평가
+
+[Phase 4: 클라우드 학습·추론 최적화] Day 41–48
+- SageMaker/Vertex AI 학습 환경, MLflow 실험 추적, ONNX/TorchScript 추론 변환, 응답 시간 튜닝
+
+[Phase 5: 웹 SaaS 연동] Day 49–55
+- 예측 결과 GeoJSON/벡터 타일 응답 스키마, REST API 게이트웨이, 시각화 백엔드 인터페이스, 통합 테스트
+
+[Phase 6: QA·납품] Day 56–60
+- 최종 평가 리포트, 통합 회귀 테스트, 문서화, 소스 코드 원본 인수인계
+
+■ 마일스톤 및 산출물
+- M1 (Day 10): 분석 보고서·모델 평가 계획서·파이프라인 설계서
+- M2 (Day 20): 데이터 파이프라인 코드, 표준 스키마 명세
+- M3 (Day 40): STGNN 모델 코드, 1차 평가 리포트(F1/AUC/RMSE)
+- M4 (Day 48): 클라우드 학습 환경, 추론 최적화 모듈, 재현 가이드
+- M5 (Day 55): REST API·시각화 인터페이스, 기존 SaaS 통합
+- M6 (Day 60): 최종 평가 리포트, 소스 코드 원본, 인수인계 문서
+
+■ 미팅 시 협의 필요 사항
+- 기존 SaaS·초기 알고리즘 코드 베이스 및 연동 명세서 인계 일정
+- 가상 농장 데이터 → 실제 농장 데이터 전환 예정 시점 및 데이터 스키마
+- 예측 정확도(F1/AUC) 목표 수치 및 추론 응답 시간 SLA
+- 클라우드 환경 선정(AWS SageMaker vs GCP Vertex AI) 및 운영 계정/비용 부담 주체
+- 자사 개발자·기술자 1명씩과의 주간 동기화 일정
+
+---
+
+<유사 프로젝트 진행 경험>
+
+▶ AI Agent — AI-Native 개발 프레임워크 (2025년 운영 중)
+- 프로젝트 유형: AI/자동화 / 개발 도구
+- 핵심 기능: 멀티 에이전트 오케스트레이션, 134+ AI 스킬 모듈, MCP 통합, 839 지식 문서 + 236 커밋 운영
+- 유사점: AI 모델·자동화 파이프라인 설계 경험이 STGNN 학습/추론 파이프라인 설계·운영에 직접 적용. Python 스택 + 모델 통합 경험 보유.
+- 기술 스택: TypeScript, Python, Claude Agent SDK, MCP, PostgreSQL
+
+▶ Series-B — VC 펀드 관리 플랫폼 & AI 투자 보고서 (2023.11~2024.12, 14개월)
+- 프로젝트 유형: 핀테크 / AI 분석 / 대규모 백엔드
+- 핵심 기능: ChatGPT 기반 AI 투자 보고서 자동 생성, 22 도메인 모듈, 80+ 엔티티, 200~300+ API 엔드포인트, 시각화 백엔드
+- 유사점: AI 모델 추론 결과를 백엔드 API로 정형화하여 기존 웹 화면 시각화 레이어에 연동한 구조가 본 프로젝트의 STGNN 결과 → SaaS 시각화 연동과 동일한 패턴.
+- 기술 스택: NestJS 10, Next.js 13, MySQL, OpenAI API, AWS
+
+▶ Harmony Link — 시니어 주간보호 관리 플랫폼 & AI 건강 분석 (2025, 약 6개월)
+- 프로젝트 유형: B2B SaaS / 헬스케어 / AI 분석
+- 핵심 기능: OpenAI 기반 AI 건강 분석, 멀티테넌트, AWS CDK IaC, 140+ API, 133K+ LOC
+- 유사점: AI 분석 결과를 백엔드 API로 가공해 화면에 연동한 패턴 + AWS CDK 기반 클라우드 인프라 운영 경험이 STGNN 결과 연동 및 클라우드 학습 환경 구축에 그대로 적용.
+- 기술 스택: NestJS, Next.js, AWS CDK, OpenAI, MySQL, Docker
+
+---
+
+<사용 기술과 툴>
+
+▶ 개발 기술
+- Python 3.11, PyTorch 2.x, PyTorch Geometric, TensorFlow 2.x
+- NumPy / Pandas, scikit-learn, GeoPandas
+- FastAPI, Docker, MLflow
+- ONNX / TorchScript (추론 최적화)
+- AWS SageMaker / GCP Vertex AI (학습 환경)
+
+▶ 개발 도구 및 인프라
+- 버전 관리: GitHub
+- CI/CD: GitHub Actions
+- 클라우드: AWS / GCP (프로젝트 특성에 맞게 선택)
+- 컨테이너: Docker
+
+▶ 커뮤니케이션
+- 일일 진행 공유: Slack 또는 카카오톡
+- 주간 미팅: Zoom / Google Meet
+- 문서 공유: Notion 또는 Google Docs
+- 이슈 트래킹: GitHub Issues
+```
+
+### 6.6 관련 포트폴리오 추천
+
+1. **AI Agent** — AI 모델·자동화 파이프라인 설계 및 운영 경험, Python 스택 기반 멀티 에이전트 시스템
+2. **Series-B** — AI 추론 결과 → 백엔드 API → 화면 시각화 연동 패턴, 대규모 데이터 분석 백엔드 경험
+3. **Harmony Link** — OpenAI 기반 AI 분석 결과 연동 + AWS CDK 클라우드 인프라 자동화 경험
